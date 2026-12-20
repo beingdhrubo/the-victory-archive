@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="bn" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>তারিখভিত্তিক পূর্ণাঙ্গ পড়াশোনার রুটিন (একদিন এক বিষয়)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            bengali: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+          },
+          colors: {
+            chem: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    }
+    .chem-glow {
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.35), 0 4px 16px -4px rgba(249, 115, 22, 0.22);
+    }
+    .dark .chem-glow {
+      box-shadow: 0 0 0 1px rgba(251, 146, 60, 0.45), 0 4px 18px -4px rgba(249, 115, 22, 0.28);
+    }
+    .toast-enter {
+      animation: slideUp 0.28s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Main App Container -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+    <!-- Top Header -->
+    <header class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/80 dark:border-slate-800 p-4 sm:p-6 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300 border border-orange-200 dark:border-orange-500/30">
+              <span>⚗️</span> রসায়ন অগ্রাধিকার (Chemistry Priority)
+            </span>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+              সাপ্তাহিক রিভিশন: প্রতি রবিবার
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+            তারিখভিত্তিক পূর্ণাঙ্গ পড়াশোনার রুটিন <span class="text-orange-600 dark:text-orange-400">(একদিন এক বিষয়)</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+            লেখক নির্দেশিকা: <span class="font-medium text-slate-700 dark:text-slate-300">জীববিজ্ঞান</span> (১ম: হাসান, ২য়: আজমল) • <span class="font-medium text-orange-600 dark:text-orange-400">রসায়ন</span> (হাজারী) • <span class="font-medium text-slate-700 dark:text-slate-300">পদার্থবিজ্ঞান</span> (ইসহাক)
+          </p>
+        </div>
+
+        <!-- Global Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl">
+            <label for="globalStartDate" class="text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">শুরুর তারিখ:</label>
+            <input type="date" id="globalStartDate" class="bg-transparent text-xs sm:text-sm font-semibold text-slate-800 dark:text-white focus:outline-none cursor-pointer" />
+          </div>
+
+          <button id="themeToggleBtn" type="button" title="ডার্ক/লাইট মোড পরিবর্তন" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <span id="themeIcon" class="text-base leading-none">🌙</span>
+          </button>
+
+          <button id="exportBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            ব্যাকআপ (JSON)
+          </button>
+
+          <label for="importFileInput" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            রিস্টোর
+            <input type="file" id="importFileInput" accept=".json" class="hidden" />
+          </label>
+
+          <button id="resetBtn" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/15 dark:hover:bg-rose-500/25 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-500/30 transition">
+            রিসেট রুটিন
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary & Chemistry Priority Tracker Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mt-5">
+        <!-- Prominent Chemistry Progress Card -->
+        <div class="md:col-span-2 bg-gradient-to-br from-orange-50 via-amber-50 to-white dark:from-orange-950/50 dark:via-slate-900 dark:to-slate-900 rounded-2xl p-4 border border-orange-200 dark:border-orange-500/40 chem-glow">
+          <div class="flex items-start justify-between gap-2 mb-2.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg">⚗️</span>
+                <h2 class="text-base font-bold text-orange-800 dark:text-orange-300">রসায়ন অগ্রাধিকার ট্র্যাকার</h2>
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-orange-600 text-white">Priority</span>
+              </div>
+              <p class="text-xs text-orange-700/80 dark:text-orange-200/70 mt-0.5">
+                ১ম পত্র: ২৩ দিন + ৭ FT • ২য় পত্র: ১৫ দিন + ৬ রিজার্ভ + ৭ FT
+              </p>
+            </div>
+            <button id="prioritizeChemBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-600 hover:bg-orange-700 text-white shadow-sm transition active:scale-95">
+              রসায়ন আগে আনুন
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+            <!-- Chem 1st -->
+            <div class="bg-white/80 dark:bg-slate-950/50 rounded-xl p-2.5 border border-orange-100 dark:border-orange-500/20">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700 dark:text-slate-200">রসায়ন ১ম পত্র + FT</span>
+                <span id="chem1Stat" class="text-orange-600 dark:text-orange-400">০/০ দিন</span>
+              </div>
+              <div class="w-full h-2 bg-orange-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="chem1Bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <!-- Chem 2nd -->
+            <div class="bg-white/80 dark:bg-slate-950/50 rounded-xl p-2.5 border border-orange-100 dark:border-orange-500/20">
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-slate-700 dark:text-slate-200">রসায়ন ২য় পত্র + FT</span>
+                <span id="chem2Stat" class="text-orange-600 dark:text-orange-400">০/০ দিন</span>
+              </div>
+              <div class="w-full h-2 bg-orange-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="chem2Bar" class="h-full bg-gradient-to-r from-amber-500 to-orange-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Biology Progress Card -->
+        <div class="bg-emerald-50/60 dark:bg-emerald-950/20 rounded-2xl p-4 border border-emerald-200/80 dark:border-emerald-500/30 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">🧬</span>
+              <h3 class="text-sm font-bold text-emerald-800 dark:text-emerald-300">জীববিজ্ঞান (১ম + ২য়)</h3>
+            </div>
+            <span id="bioPct" class="text-xs font-bold text-emerald-700 dark:text-emerald-400">০%</span>
+          </div>
+          <p class="text-xs text-emerald-700/80 dark:text-emerald-200/70 mt-1">১ম: ৩৬ দিন • ২য়: ৩৫ দিন (মোট ৭১ দিন)</p>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs font-medium mb-1 text-emerald-800 dark:text-emerald-300">
+              <span id="bioStat">০/৭১ দিন সম্পন্ন</span>
+            </div>
+            <div class="w-full h-2 bg-emerald-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="bioBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Physics & Overall Card -->
+        <div class="bg-sky-50/60 dark:bg-sky-950/20 rounded-2xl p-4 border border-sky-200/80 dark:border-sky-500/30 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">⚡</span>
+              <h3 class="text-sm font-bold text-sky-800 dark:text-sky-300">পদার্থবিজ্ঞান (১ম + ২য়)</h3>
+            </div>
+            <span id="phyPct" class="text-xs font-bold text-sky-700 dark:text-sky-400">০%</span>
+          </div>
+          <p class="text-xs text-sky-700/80 dark:text-sky-200/70 mt-1">গড়ে ২ দিন করে (২১টি অধ্যায়, ৪২ দিন)</p>
+          <div class="mt-3">
+            <div class="flex justify-between text-xs font-medium mb-1 text-sky-800 dark:text-sky-300">
+              <span id="phyStat">০/৪২ দিন সম্পন্ন</span>
+            </div>
+            <div class="w-full h-2 bg-sky-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div id="phyBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Completion Strip -->
+      <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="font-semibold text-slate-700 dark:text-slate-200">মোট অগ্রগতি: <span id="overallStat" class="text-indigo-600 dark:text-indigo-400">০/০ অধ্যায়</span></span>
+          <span class="text-slate-500 dark:text-slate-400">সমাপ্তির সম্ভাব্য তারিখ: <strong id="estimatedEndDate" class="text-slate-800 dark:text-white">--</strong></span>
+        </div>
+        <div class="w-full sm:w-56 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="overallBar" class="h-full bg-gradient-to-r from-indigo-500 via-orange-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs & Filters -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div class="inline-flex bg-slate-200/80 dark:bg-slate-800 p-1 rounded-2xl w-full sm:w-auto">
+        <button id="tabPlanner" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+          অধ্যায়ভিত্তিক কন্ট্রোল
+        </button>
+        <button id="tabCalendar" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          তারিখভিত্তিক দৈনিক রুটিন
+        </button>
+      </div>
+
+      <!-- Subject Filter Pills -->
+      <div class="flex flex-wrap items-center gap-1.5" id="filterBar">
+        <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition">সবগুলো</button>
+        <button data-filter="chem" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-orange-100 text-orange-700 hover:bg-orange-200 dark:bg-orange-500/20 dark:text-orange-300 transition">⚗️ রসায়ন অগ্রাধিকার</button>
+        <button data-filter="bio" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition">জীববিজ্ঞান</button>
+        <button data-filter="phy" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-sky-50 dark:hover:bg-sky-950/30 transition">পদার্থবিজ্ঞান</button>
+      </div>
+    </div>
+
+    <!-- Tip Banner -->
+    <div class="mb-4 px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200/70 dark:border-indigo-500/30 text-xs text-indigo-800 dark:text-indigo-200 flex items-center gap-2">
+      <span>💡</span>
+      <span><strong>অটো-রিশিডিউল টিপস:</strong> কোনো অধ্যায় আগে শেষ করলে <strong>দিন কমান (-)</strong>, <strong>আজই শেষ!</strong> বাটনে ক্লিক করুন অথবা <strong>শুরুর/শেষের তারিখ</strong> ম্যানুয়ালি পরিবর্তন করুন — পরবর্তী সকল অধ্যায় ও রবিবারের সাপ্তাহিক রিভিশন স্বয়ংক্রিয়ভাবে আপডেট হয়ে যাবে।</span>
+    </div>
+
+    <!-- View 1: Chapter Planner -->
+    <section id="plannerView" class="space-y-3"></section>
+
+    <!-- View 2: Daily Calendar View (PDF Style) -->
+    <section id="calendarView" class="hidden space-y-5"></section>
+
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT DATA (Exact sequence from Dhrubo's PDF starting Dec 21, 2026)
+    // =========================================================================
+    const DEFAULT_START_DATE = '2026-12-21';
+    const STORAGE_KEY = 'dhrubo_study_routine_v1';
+
+    const DEFAULT_CHAPTERS = [
+      { id: 'c1', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-১', durationDays: 4, isPriority: false, completed: false, notes: '' },
+      { id: 'c2', subject: 'রসায়ন ১ম পত্র', chapter: 'অধ্যায়-১', durationDays: 2, isPriority: true, completed: false, notes: '' },
+      { id: 'c3', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-১', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c4', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৬', durationDays: 1, isPriority: false, completed: false, notes: '' },
+      { id: 'c5', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-২', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c6', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-২', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c7', subject: 'রসায়ন ১ম পত্র', chapter: 'অধ্যায়-২', durationDays: 5, isPriority: true, completed: false, notes: '' },
+      { id: 'c8', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৩', durationDays: 4, isPriority: false, completed: false, notes: '' },
+      { id: 'c9', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৩', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c10', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৪', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c11', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-১২', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c12', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৫', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c13', subject: 'রসায়ন ১ম পত্র', chapter: 'অধ্যায়-৩', durationDays: 7, isPriority: true, completed: false, notes: '' },
+      { id: 'c14', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৪', durationDays: 4, isPriority: false, completed: false, notes: '' },
+      { id: 'c15', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৬', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c16', subject: 'রসায়ন ১ম পত্র', chapter: 'অধ্যায়-৫', durationDays: 4, isPriority: true, completed: false, notes: '' },
+      { id: 'c17', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৭', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c18', subject: 'রসায়ন ১ম পত্র', chapter: 'অধ্যায়-৪', durationDays: 5, isPriority: true, completed: false, notes: '' },
+      { id: 'c19', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৫', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c20', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৮', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c21', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৭', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c22', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৯', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c23', subject: 'পদার্থবিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-১০', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c24', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৮', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c25', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-৯', durationDays: 4, isPriority: false, completed: false, notes: '' },
+      { id: 'c26', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-১০', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c27', subject: 'জীববিজ্ঞান ১ম পত্র', chapter: 'অধ্যায়-১১ [১ম পত্র সমাপ্ত]', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c28', subject: 'রসায়ন ২য় পত্র', chapter: 'অধ্যায়-১', durationDays: 4, isPriority: true, completed: false, notes: '' },
+      { id: 'c29', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-১', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c30', subject: 'রসায়ন ২য় পত্র', chapter: 'অধ্যায়-৫', durationDays: 3, isPriority: true, completed: false, notes: '' },
+      { id: 'c31', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-২', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c32', subject: 'রসায়ন ২য় পত্র', chapter: 'অধ্যায়-৩', durationDays: 4, isPriority: true, completed: false, notes: '' },
+      { id: 'c33', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৩', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c34', subject: 'রসায়ন ২য় পত্র', chapter: 'অধ্যায়-৪', durationDays: 4, isPriority: true, completed: false, notes: '' },
+      { id: 'c35', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৪', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c36', subject: 'রসায়ন ২য় পত্র', chapter: 'অধ্যায়-২ [রিজার্ভ]', durationDays: 6, isPriority: true, completed: false, notes: 'নোটে দিন ফাঁকা থাকায় ৬ দিন রিজার্ভ' },
+      { id: 'c37', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-১', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c38', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৫', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c39', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৫', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c40', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৬', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c41', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৬', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c42', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৭', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c43', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-২', durationDays: 5, isPriority: false, completed: false, notes: '' },
+      { id: 'c44', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৮', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c45', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৩', durationDays: 4, isPriority: false, completed: false, notes: '' },
+      { id: 'c46', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৯', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c47', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৪', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c48', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-১০', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c49', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৭', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c50', subject: 'পদার্থবিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-১১ [পদার্থ সমাপ্ত]', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c51', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৮', durationDays: 4, isPriority: false, completed: false, notes: '' },
+      { id: 'c52', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-৯', durationDays: 3, isPriority: false, completed: false, notes: '' },
+      { id: 'c53', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-১০', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c54', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-১১', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c55', subject: 'জীববিজ্ঞান ২য় পত্র', chapter: 'অধ্যায়-১২ [জীববিজ্ঞান সমাপ্ত]', durationDays: 2, isPriority: false, completed: false, notes: '' },
+      { id: 'c56', subject: 'রসায়ন FT (১ম পত্র)', chapter: 'পূর্ণাঙ্গ ফাইনাল রিভিশন / FT', durationDays: 7, isPriority: true, completed: false, notes: '' },
+      { id: 'c57', subject: 'রসায়ন FT (২য় পত্র)', chapter: 'পূর্ণাঙ্গ ফাইনাল রিভিশন / FT', durationDays: 7, isPriority: true, completed: false, notes: '' }
+    ];
+
+    // =========================================================================
+    // 2. STATE & HELPERS
+    // =========================================================================
+    let state = loadState();
+    let currentTab = 'planner';
+    let currentFilter = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.chapters) && parsed.startDate) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      return {
+        startDate: DEFAULT_START_DATE,
+        chapters: JSON.parse(JSON.stringify(DEFAULT_CHAPTERS))
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    const BN_MONTHS = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+    const BN_DAYS = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+    function toBn(num) {
+      return String(num).replace(/\d/g, d => BN_DIGITS[d]);
+    }
+
+    function parseISODate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatBnDate(date) {
+      return `${toBn(String(date.getDate()).padStart(2, '0'))} ${BN_MONTHS[date.getMonth()]} (${BN_DAYS[date.getDay()]})`;
+    }
+
+    function formatBnFullDate(date) {
+      return `${toBn(date.getDate())} ${BN_MONTHS[date.getMonth()]}, ${toBn(date.getFullYear())}`;
+    }
+
+    function isChemistry(subject) {
+      return subject.includes('রসায়ন');
+    }
+
+    function isBiology(subject) {
+      return subject.includes('জীববিজ্ঞান');
+    }
+
+    function isPhysics(subject) {
+      return subject.includes('পদার্থবিজ্ঞান');
+    }
+
+    function getSubjectCategory(subject) {
+      if (isChemistry(subject)) return 'chem';
+      if (isBiology(subject)) return 'bio';
+      return 'phy';
+    }
+
+    // Count non-Sunday study days between two dates (inclusive)
+    function countStudyDaysBetween(start, end) {
+      let count = 0;
+      const cur = new Date(start);
+      while (cur <= end) {
+        if (cur.getDay() !== 0) count++;
+        cur.setDate(cur.getDate() + 1);
+      }
+      return Math.max(1, count);
+    }
+
+    // =========================================================================
+    // 3. DYNAMIC AUTO-RESCHEDULING ENGINE (Skips Sundays for Weekly Revision)
+    // =========================================================================
+    function computeSchedule() {
+      const cursor = parseISODate(state.startDate);
+      const scheduledChapters = [];
+      const dailyEntries = [];
+
+      let chapterIdx = 0;
+      let dayInChapter = 0;
+      let safety = 0;
+
+      while (chapterIdx < state.chapters.length && safety < 2000) {
+        safety++;
+        const ch = state.chapters[chapterIdx];
+        const curDate = new Date(cursor);
+        const dayOfWeek = curDate.getDay();
+
+        if (dayOfWeek === 0) {
+          // Every Sunday is Weekly Revision
+          dailyEntries.push({
+            date: new Date(curDate),
+            iso: toISODate(curDate),
+            isRevision: true,
+            subject: 'সাপ্তাহিক রিভিশন',
+            chapter: 'সপ্তাহের সব অধ্যায় ও MCQ রিভিশন',
+            isPriority: false
+          });
+          cursor.setDate(cursor.getDate() + 1);
+          continue;
+        }
+
+        // Start of a new chapter
+        if (dayInChapter === 0) {
+          scheduledChapters.push({
+            ...ch,
+            index: chapterIdx,
+            startDate: new Date(curDate),
+            startISO: toISODate(curDate),
+            endDate: null,
+            endISO: null
+          });
+        }
+
+        dayInChapter++;
+        const sc = scheduledChapters[scheduledChapters.length - 1];
+
+        dailyEntries.push({
+          date: new Date(curDate),
+          iso: toISODate(curDate),
+          isRevision: false,
+          chapterId: ch.id,
+          subject: ch.subject,
+          chapter: ch.chapter,
+          dayNum: dayInChapter,
+          totalDays: ch.durationDays,
+          isPriority: ch.isPriority || isChemistry(ch.subject),
+          completed: ch.completed
+        });
+
+        if (dayInChapter >= ch.durationDays) {
+          sc.endDate = new Date(curDate);
+          sc.endISO = toISODate(curDate);
+          chapterIdx++;
+          dayInChapter = 0;
+        }
+
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      // Add a final Sunday revision if last day was Saturday
+      if (cursor.getDay() === 0) {
+        dailyEntries.push({
+          date: new Date(cursor),
+          iso: toISODate(cursor),
+          isRevision: true,
+          subject: 'সাপ্তাহিক রিভিশন',
+          chapter: 'চূড়ান্ত সপ্তাহের সব অধ্যায় ও MCQ রিভিশন',
+          isPriority: false
+        });
+      }
+
+      return { scheduledChapters, dailyEntries };
+    }
+
+    // Group daily entries into weeks ending on Sunday
+    function groupIntoWeeks(dailyEntries) {
+      const weeks = [];
+      let currentWeek = [];
+      for (const entry of dailyEntries) {
+        currentWeek.push(entry);
+        if (entry.date.getDay() === 0) {
+          weeks.push(currentWeek);
+          currentWeek = [];
+        }
+      }
+      if (currentWeek.length > 0) {
+        weeks.push(currentWeek);
+      }
+      return weeks;
+    }
+
+    // =========================================================================
+    // 4. TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'orange'
+        ? 'bg-orange-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white dark:bg-slate-700'
+          : 'bg-emerald-600 text-white';
+
+      el.className = `toast-enter px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 ${colors}`;
+      el.innerHTML = `<span>${type === 'orange' ? '⚗️' : '✨'}</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 5. RENDER FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      const { scheduledChapters, dailyEntries } = computeSchedule();
+      renderStats(scheduledChapters, dailyEntries);
+      renderPlanner(scheduledChapters);
+      renderCalendar(dailyEntries);
+
+      // Sync global start date input
+      const globalInput = document.getElementById('globalStartDate');
+      if (globalInput.value !== state.startDate) {
+        globalInput.value = state.startDate;
+      }
+    }
+
+    function renderStats(scheduledChapters, dailyEntries) {
+      let chem1Total = 0, chem1Done = 0;
+      let chem2Total = 0, chem2Done = 0;
+      let bioTotal = 0, bioDone = 0;
+      let phyTotal = 0, phyDone = 0;
+      let completedCount = 0;
+
+      for (const ch of state.chapters) {
+        if (ch.completed) completedCount++;
+        if (ch.subject.includes('রসায়ন') && ch.subject.includes('১ম')) {
+          chem1Total += ch.durationDays;
+          if (ch.completed) chem1Done += ch.durationDays;
+        } else if (ch.subject.includes('রসায়ন') && ch.subject.includes('২য়')) {
+          chem2Total += ch.durationDays;
+          if (ch.completed) chem2Done += ch.durationDays;
+        } else if (isBiology(ch.subject)) {
+          bioTotal += ch.durationDays;
+          if (ch.completed) bioDone += ch.durationDays;
+        } else if (isPhysics(ch.subject)) {
+          phyTotal += ch.durationDays;
+          if (ch.completed) phyDone += ch.durationDays;
+        }
+      }
+
+      const pct = (d, t) => (t > 0 ? Math.round((d / t) * 100) : 0);
+
+      document.getElementById('chem1Stat').textContent = `${toBn(chem1Done)}/${toBn(chem1Total)} দিন`;
+      document.getElementById('chem1Bar').style.width = `${pct(chem1Done, chem1Total)}%`;
+
+      document.getElementById('chem2Stat').textContent = `${toBn(chem2Done)}/${toBn(chem2Total)} দিন`;
+      document.getElementById('chem2Bar').style.width = `${pct(chem2Done, chem2Total)}%`;
+
+      document.getElementById('bioStat').textContent = `${toBn(bioDone)}/${toBn(bioTotal)} দিন সম্পন্ন`;
+      document.getElementById('bioPct').textContent = `${toBn(pct(bioDone, bioTotal))}%`;
+      document.getElementById('bioBar').style.width = `${pct(bioDone, bioTotal)}%`;
+
+      document.getElementById('phyStat').textContent = `${toBn(phyDone)}/${toBn(phyTotal)} দিন সম্পন্ন`;
+      document.getElementById('phyPct').textContent = `${toBn(pct(phyDone, phyTotal))}%`;
+      document.getElementById('phyBar').style.width = `${pct(phyDone, phyTotal)}%`;
+
+      const overallPct = pct(completedCount, state.chapters.length);
+      document.getElementById('overallStat').textContent = `${toBn(completedCount)}/${toBn(state.chapters.length)} অধ্যায় (${toBn(overallPct)}%)`;
+      document.getElementById('overallBar').style.width = `${overallPct}%`;
+
+      if (dailyEntries.length > 0) {
+        const lastDate = dailyEntries[dailyEntries.length - 1].date;
+        document.getElementById('estimatedEndDate').textContent = formatBnFullDate(lastDate);
+      }
+    }
+
+    function renderPlanner(scheduledChapters) {
+      const container = document.getElementById('plannerView');
+      const filtered = scheduledChapters.filter(ch => {
+        if (currentFilter === 'all') return true;
+        return getSubjectCategory(ch.subject) === currentFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200 dark:border-slate-800">কোনো অধ্যায় পাওয়া যায়নি।</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(ch => {
+        const chem = isChemistry(ch.subject);
+        const bio = isBiology(ch.subject);
+        const cardBorder = chem
+          ? 'border-orange-300 dark:border-orange-500/50 chem-glow bg-gradient-to-r from-orange-50/70 via-white to-white dark:from-orange-950/30 dark:via-slate-900 dark:to-slate-900'
+          : bio
+            ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900'
+            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900';
+
+        const badgeClass = chem
+          ? 'bg-orange-100 text-orange-800 dark:bg-orange-500/20 dark:text-orange-300 border border-orange-200 dark:border-orange-500/30'
+          : bio
+            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300'
+            : 'bg-sky-100 text-sky-800 dark:bg-sky-500/20 dark:text-sky-300';
+
+        return `
+          <div class="rounded-2xl border p-3.5 sm:p-4 transition-all ${cardBorder} ${ch.completed ? 'opacity-65' : ''}">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <!-- Left Info -->
+              <div class="flex items-start gap-3">
+                <input type="checkbox" ${ch.completed ? 'checked' : ''} onchange="toggleComplete('${ch.id}')"
+                  class="mt-1 w-5 h-5 rounded-md border-slate-300 text-orange-600 focus:ring-orange-500 cursor-pointer shrink-0" />
+                <div>
+                  <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold ${badgeClass}">${ch.subject}</span>
+                    ${chem ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-600 text-white">★ অগ্রাধিকার</span>' : ''}
+                    ${ch.completed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">✓ সম্পন্ন</span>' : ''}
+                  </div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white ${ch.completed ? 'line-through' : ''}">
+                    ${ch.chapter}
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    ${formatBnDate(ch.startDate)} → ${formatBnDate(ch.endDate)} (${toBn(ch.durationDays)} দিন)
+                  </p>
+                </div>
+              </div>
+
+              <!-- Right Controls -->
+              <div class="flex flex-wrap items-center gap-2 lg:justify-end">
+                <!-- Editable Start/End Dates -->
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl text-xs">
+                  <span class="text-slate-500 dark:text-slate-400">শুরু:</span>
+                  <input type="date" value="${ch.startISO}" onchange="onManualStartDateChange('${ch.id}', this.value)"
+                    class="bg-transparent font-medium text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer w-[112px]" />
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl text-xs">
+                  <span class="text-slate-500 dark:text-slate-400">শেষ:</span>
+                  <input type="date" value="${ch.endISO}" onchange="onManualEndDateChange('${ch.id}', this.value)"
+                    class="bg-transparent font-medium text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer w-[112px]" />
+                </div>
+
+                <!-- Duration +/- -->
+                <div class="inline-flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5">
+                  <button type="button" onclick="adjustDays('${ch.id}', -1)" title="১ দিন কমান"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition">-</button>
+                  <span class="px-2 text-xs font-bold text-slate-800 dark:text-white">${toBn(ch.durationDays)} দিন</span>
+                  <button type="button" onclick="adjustDays('${ch.id}', 1)" title="১ দিন বাড়ান"
+                    class="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition">+</button>
+                </div>
+
+                <!-- Quick Finish Early -->
+                ${!ch.completed && ch.durationDays > 1 ? `
+                  <button type="button" onclick="finishEarly('${ch.id}')"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition">
+                    আজই শেষ!
+                  </button>
+                ` : ''}
+
+                <!-- Reorder Up/Down -->
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" onclick="moveChapter('${ch.id}', -1)" ${ch.index === 0 ? 'disabled' : ''}
+                    title="উপরে নিন"
+                    class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs disabled:opacity-30 transition">▲</button>
+                  <button type="button" onclick="moveChapter('${ch.id}', 1)" ${ch.index === state.chapters.length - 1 ? 'disabled' : ''}
+                    title="নিচে নিন"
+                    class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs disabled:opacity-30 transition">▼</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar(dailyEntries) {
+      const container = document.getElementById('calendarView');
+      const weeks = groupIntoWeeks(dailyEntries);
+
+      container.innerHTML = weeks.map((week, wIdx) => {
+        const start = week[0].date;
+        const end = week[week.length - 1].date;
+
+        const rows = week.map(entry => {
+          if (entry.isRevision) {
+            return `
+              <tr class="bg-indigo-50/80 dark:bg-indigo-950/30 font-semibold">
+                <td class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-indigo-800 dark:text-indigo-300 whitespace-nowrap">${formatBnDate(entry.date)}</td>
+                <td class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-indigo-800 dark:text-indigo-300">🔁 সাপ্তাহিক রিভিশন</td>
+                <td class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-indigo-700 dark:text-indigo-200">সপ্তাহ ${toBn(wIdx + 1)} এর সব অধ্যায় ও MCQ রিভিশন</td>
+              </tr>
+            `;
+          }
+
+          if (currentFilter !== 'all' && getSubjectCategory(entry.subject) !== currentFilter) {
+            return '';
+          }
+
+          const chem = isChemistry(entry.subject);
+          return `
+            <tr class="${chem ? 'bg-orange-50/70 dark:bg-orange-950/20' : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'} ${entry.completed ? 'opacity-60' : ''} transition-colors">
+              <td class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 dark:text-slate-200">${formatBnDate(entry.date)}</td>
+              <td class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm whitespace-nowrap">
+                <span class="inline-flex items-center gap-1 font-semibold ${chem ? 'text-orange-700 dark:text-orange-400' : isBiology(entry.subject) ? 'text-emerald-700 dark:text-emerald-400' : 'text-sky-700 dark:text-sky-400'}">
+                  ${chem ? '⚗️' : ''} ${entry.subject}
+                </span>
+              </td>
+              <td class="px-3 sm:px-4 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-100">
+                <span class="${entry.completed ? 'line-through' : ''}">${entry.chapter}</span>
+                <span class="ml-1.5 text-xs text-slate-500 dark:text-slate-400">(দিন ${toBn(entry.dayNum)}/${toBn(entry.totalDays)})</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (!rows.trim()) return '';
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+              <h3 class="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">
+                সপ্তাহ ${toBn(wIdx + 1)} <span class="font-normal text-slate-500 dark:text-slate-400">(${formatBnFullDate(start)} – ${formatBnFullDate(end)})</span>
+              </h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                    <th class="px-3 sm:px-4 py-2 font-semibold">তারিখ ও বার</th>
+                    <th class="px-3 sm:px-4 py-2 font-semibold">বিষয়</th>
+                    <th class="px-3 sm:px-4 py-2 font-semibold">অধ্যায় ও দিনের হিসাব</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${rows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE ACTIONS (All Cascade Automatically)
+    // =========================================================================
+    window.toggleComplete = function(id) {
+      const ch = state.chapters.find(c => c.id === id);
+      if (!ch) return;
+      ch.completed = !ch.completed;
+      saveState();
+      renderAll();
+      showToast(ch.completed ? `"${ch.chapter}" সম্পন্ন হিসেবে চিহ্নিত হয়েছে!` : `"${ch.chapter}" পুনরায় চালু হয়েছে।`);
+    };
+
+    window.adjustDays = function(id, delta) {
+      const ch = state.chapters.find(c => c.id === id);
+      if (!ch) return;
+      const next = Math.max(1, ch.durationDays + delta);
+      if (next === ch.durationDays) return;
+      ch.durationDays = next;
+      saveState();
+      renderAll();
+      showToast('পরবর্তী সকল অধ্যায়ের তারিখ স্বয়ংক্রিয়ভাবে আপডেট হয়েছে!');
+    };
+
+    window.finishEarly = function(id) {
+      const ch = state.chapters.find(c => c.id === id);
+      if (!ch) return;
+      ch.durationDays = 1;
+      ch.completed = true;
+      saveState();
+      renderAll();
+      showToast(`দারুণ! "${ch.chapter}" ১ দিনে শেষ — পরবর্তী সকল তারিখ এগিয়ে আনা হয়েছে!`, 'orange');
+    };
+
+    window.moveChapter = function(id, direction) {
+      const idx = state.chapters.findIndex(c => c.id === id);
+      const target = idx + direction;
+      if (idx < 0 || target < 0 || target >= state.chapters.length) return;
+      const temp = state.chapters[idx];
+      state.chapters[idx] = state.chapters[target];
+      state.chapters[target] = temp;
+      saveState();
+      renderAll();
+      showToast('ক্রম পরিবর্তন ও তারিখ স্বয়ংক্রিয়ভাবে পুনর্বিন্যাস হয়েছে!');
+    };
+
+    window.onManualStartDateChange = function(id, newStartISO) {
+      if (!newStartISO) return;
+      const { scheduledChapters } = computeSchedule();
+      const target = scheduledChapters.find(c => c.id === id);
+      if (!target) return;
+
+      if (target.index === 0) {
+        state.startDate = newStartISO;
+      } else {
+        // Shift global start date by the difference in days so this chapter aligns
+        const oldDate = parseISODate(target.startISO);
+        const newDate = parseISODate(newStartISO);
+        const diffDays = Math.round((newDate - oldDate) / (1000 * 60 * 60 * 24));
+        const globalDate = parseISODate(state.startDate);
+        globalDate.setDate(globalDate.getDate() + diffDays);
+        state.startDate = toISODate(globalDate);
+      }
+      saveState();
+      renderAll();
+      showToast('শুরুর তারিখ অনুযায়ী পুরো রুটিন স্বয়ংক্রিয়ভাবে আপডেট হয়েছে!');
+    };
+
+    window.onManualEndDateChange = function(id, newEndISO) {
+      if (!newEndISO) return;
+      const { scheduledChapters } = computeSchedule();
+      const target = scheduledChapters.find(c => c.id === id);
+      if (!target) return;
+
+      const start = parseISODate(target.startISO);
+      const newEnd = parseISODate(newEndISO);
+      if (newEnd < start) {
+        showToast('শেষের তারিখ শুরুর তারিখের আগে হতে পারবে না!', 'info');
+        renderAll();
+        return;
+      }
+      const newDuration = countStudyDaysBetween(start, newEnd);
+      const ch = state.chapters.find(c => c.id === id);
+      if (ch) {
+        ch.durationDays = newDuration;
+        saveState();
+        renderAll();
+        showToast('পরবর্তী সকল অধ্যায়ের তারিখ স্বয়ংক্রিয়ভাবে আপডেট হয়েছে!');
+      }
+    };
+
+    // Prioritize uncompleted Chemistry chapters
+    document.getElementById('prioritizeChemBtn').addEventListener('click', () => {
+      const completed = state.chapters.filter(c => c.completed);
+      const uncompletedChem = state.chapters.filter(c => !c.completed && isChemistry(c.subject));
+      const uncompletedOther = state.chapters.filter(c => !c.completed && !isChemistry(c.subject));
+      state.chapters = [...completed, ...uncompletedChem, ...uncompletedOther];
+      saveState();
+      renderAll();
+      showToast('অসম্পন্ন রসায়ন অধ্যায়গুলো তালিকার শুরুতে আনা হয়েছে!', 'orange');
+    });
+
+    // Global Start Date Change
+    document.getElementById('globalStartDate').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      state.startDate = e.target.value;
+      saveState();
+      renderAll();
+      showToast('রুটিন শুরুর তারিখ পরিবর্তন ও সকল তারিখ আপডেট হয়েছে!');
+    });
+
+    // Tabs
+    const tabPlanner = document.getElementById('tabPlanner');
+    const tabCalendar = document.getElementById('tabCalendar');
+    const plannerView = document.getElementById('plannerView');
+    const calendarView = document.getElementById('calendarView');
+
+    tabPlanner.addEventListener('click', () => {
+      currentTab = 'planner';
+      plannerView.classList.remove('hidden');
+      calendarView.classList.add('hidden');
+      tabPlanner.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      tabCalendar.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+    });
+
+    tabCalendar.addEventListener('click', () => {
+      currentTab = 'calendar';
+      calendarView.classList.remove('hidden');
+      plannerView.classList.add('hidden');
+      tabCalendar.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      tabPlanner.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+    });
+
+    // Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('ring-2', 'ring-offset-1', 'ring-orange-500');
+        });
+        btn.classList.add('ring-2', 'ring-offset-1', 'ring-orange-500');
+        renderAll();
+      });
+    });
+
+    // Dark Mode Toggle
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    themeToggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+    });
+
+    // Export JSON Backup
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `study-routine-backup-${state.startDate}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('রুটিন ব্যাকআপ (JSON) ডাউনলোড হয়েছে!');
+    });
+
+    // Import JSON Restore
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.chapters) && parsed.startDate) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে!');
+          } else {
+            showToast('অবৈধ JSON ফাইল!', 'info');
+          }
+        } catch {
+          showToast('ফাইল পড়তে সমস্যা হয়েছে!', 'info');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Reset Routine (Inline double-click confirmation to avoid confirm())
+    let resetArmed = false;
+    let resetTimer = null;
+    const resetBtn = document.getElementById('resetBtn');
+    resetBtn.addEventListener('click', () => {
+      if (!resetArmed) {
+        resetArmed = true;
+        resetBtn.textContent = 'নিশ্চিত? আবার ক্লিক';
+        resetTimer = setTimeout(() => {
+          resetArmed = false;
+          resetBtn.textContent = 'রিসেট রুটিন';
+        }, 3000);
+        return;
+      }
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      resetBtn.textContent = 'রিসেট রুটিন';
+      state = {
+        startDate: DEFAULT_START_DATE,
+        chapters: JSON.parse(JSON.stringify(DEFAULT_CHAPTERS))
+      };
+      saveState();
+      renderAll();
+      showToast('ডিফল্ট রুটিন সফলভাবে রিসেট করা হয়েছে!');
+    });
+
+    // Initial Render
+    renderAll();
+  </script>
+</body>
+</html>
